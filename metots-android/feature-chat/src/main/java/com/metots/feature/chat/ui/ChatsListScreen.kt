@@ -41,6 +41,8 @@ val TgDivider = Color(0xFF101923)
 fun ChatsListScreen(
     onOpenChat: (ChatThreadUi) -> Unit,
     onOpenProfile: (ChatThreadUi) -> Unit,
+    onOpenStory: (Int) -> Unit = {},
+    onAddStory: () -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
     var selectedFolder by remember { mutableIntStateOf(0) }
@@ -106,22 +108,56 @@ fun ChatsListScreen(
                 }
             }
 
-            // Story Rings Row
+            // Interactive 120-FPS Story Rings Row
+            val storyGroups = MetotsLocalRepository.storyGroups
             LazyRow(
                 modifier = Modifier.fillMaxWidth().background(Color(0xFF131C27)).padding(vertical = 8.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                items(threads, key = { "story_${it.id}" }) { user ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(62.dp).clickable { onOpenProfile(user) }) {
-                        Box(
-                            modifier = Modifier.size(56.dp).border(2.dp, Brush.linearGradient(listOf(Color(0xFF00C6FF), Color(0xFF8B7CFF))), CircleShape).padding(3.dp).clip(CircleShape).background(user.avatarColor),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(user.peerName.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                items(storyGroups.size, key = { "sg_${storyGroups[it].userId}" }) { idx ->
+                    val group = storyGroups[idx]
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier.width(64.dp).tgBounceClick { onOpenStory(idx) },
+                    ) {
+                        Box(Modifier.size(58.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .border(2.dp, Brush.linearGradient(listOf(Color(0xFF00C6FF), Color(0xFF8B7CFF))), CircleShape)
+                                    .padding(3.dp)
+                                    .clip(CircleShape)
+                                    .background(group.avatarColor),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(group.username.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            }
+                            if (group.isSelf) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .size(20.dp)
+                                        .clip(CircleShape)
+                                        .background(TgBg)
+                                        .padding(2.dp)
+                                        .clip(CircleShape)
+                                        .background(TgAccent)
+                                        .clickable { onAddStory() },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(painterResource(CoreR.drawable.ic_metots_plus), null, tint = Color.White, modifier = Modifier.size(12.dp))
+                                }
+                            }
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text(user.peerName.substringBefore(" "), color = Color.White, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            text = if (group.isSelf) "Your story" else group.username.substringBefore(" "),
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

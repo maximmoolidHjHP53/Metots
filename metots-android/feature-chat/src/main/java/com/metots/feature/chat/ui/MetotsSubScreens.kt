@@ -253,6 +253,8 @@ fun MetotsAppRoot() {
     var activeTab by remember { mutableIntStateOf(0) }
     var activeChat by remember { mutableStateOf<ChatThreadUi?>(null) }
     var profileSheetUser by remember { mutableStateOf<ChatThreadUi?>(null) }
+    var viewingStoryIdx by remember { mutableStateOf<Int?>(null) }
+    var addStoryOpen by remember { mutableStateOf(false) }
 
     // Smooth Telegram Slide + Parallax Screen Transition
     AnimatedContent(
@@ -307,7 +309,7 @@ fun MetotsAppRoot() {
             ) { inner ->
                 Box(Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding())) {
                     when (activeTab) {
-                        0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it })
+                        0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it }, onOpenStory = { viewingStoryIdx = it }, onAddStory = { addStoryOpen = true })
                         1 -> ContactsScreen(onOpenChat = { activeChat = it })
                         2 -> CallsScreen()
                         3 -> SettingsScreen()
@@ -315,6 +317,18 @@ fun MetotsAppRoot() {
                 }
             }
         }
+    }
+
+    viewingStoryIdx?.let { idx ->
+        MetotsStoryViewerScreen(
+            initialGroupIndex = idx,
+            onAddStoryClick = { viewingStoryIdx = null; addStoryOpen = true },
+            onClose = { viewingStoryIdx = null },
+        )
+    }
+
+    if (addStoryOpen) {
+        AddStorySheet(onDismiss = { addStoryOpen = false })
     }
 
     profileSheetUser?.let { target ->
