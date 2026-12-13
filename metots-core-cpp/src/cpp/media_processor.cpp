@@ -3,7 +3,7 @@
 #include <algorithm>
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_metots_core_sys_NativeMediaBridge_enhanceInPlace(JNIEnv* env, jclass, jintArray px) {
+Java_com_metots_core_sys_NativeMediaBridge_nativeEnhanceInPlace(JNIEnv* env, jclass, jintArray px) {
     if (!px) return;
     jsize n = env->GetArrayLength(px);
     jint* d = env->GetIntArrayElements(px, nullptr);
