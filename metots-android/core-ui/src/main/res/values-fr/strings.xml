@@ -1,1 +1,12 @@
-<resources><string name="app_name">Metots</string><string name="msg_hint">Message</string></resources>
+<resources>
+    <string name="app_name">Metots</string>
+    <string name="tab_chats">Discussions</string>
+    <string name="tab_people">Contacts</string>
+    <string name="tab_calls">Appels</string>
+    <string name="tab_settings">Paramètres</string>
+    <string name="folder_all">Tous</string>
+    <string name="folder_unread">Non lus</string>
+    <string name="folder_personal">Personnel</string>
+    <string name="msg_hint">Message</string>
+    <string name="search_hint">Rechercher</string>
+</resources>

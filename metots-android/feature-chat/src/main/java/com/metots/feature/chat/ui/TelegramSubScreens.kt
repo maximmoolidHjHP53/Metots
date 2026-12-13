@@ -1,0 +1,283 @@
+package com.metots.feature.chat.ui
+
+import android.app.LocaleManager
+import android.os.Build
+import android.os.LocaleList
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.metots.core.sys.NativeMediaBridge
+import com.metots.core.sys.RustEngineBridge
+import com.metots.core.ui.R as CoreR
+import com.metots.feature.chat.data.MetotsLocalRepository
+import com.metots.feature.chat.model.ChatThreadUi
+
+@Composable
+fun ContactsScreen(onOpenChat: (ChatThreadUi) -> Unit) {
+    val contacts = MetotsLocalRepository.threads
+    Column(Modifier.fillMaxSize().background(TgBg)) {
+        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(CoreR.string.tab_people), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(contacts, key = { "ct_${it.id}" }) { person ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenChat(person) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(46.dp).clip(CircleShape).background(person.avatarColor), contentAlignment = Alignment.Center) {
+                        Text(person.peerName.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(person.peerName, color = Color.White, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
+                            if (person.isVerified) { Spacer(Modifier.width(5.dp)); AnimatedVerifiedBadge() }
+                        }
+                        Text(
+                            text = if (person.isOnline) "online" else "last seen recently",
+                            color = if (person.isOnline) TgAccent else TgMuted,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                }
+                HorizontalDivider(thickness = 0.6.dp, color = TgDivider, modifier = Modifier.padding(start = 74.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun CallsScreen() {
+    val calls = MetotsLocalRepository.callLogs
+    Column(Modifier.fillMaxSize().background(TgBg)) {
+        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(CoreR.string.tab_calls), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(calls, key = { it.id }) { call ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF242F3D)), contentAlignment = Alignment.Center) {
+                        Text(call.peerName.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = call.peerName,
+                            color = if (call.isMissed) Color(0xFFFF453A) else Color.White,
+                            fontSize = 15.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = (if (call.isIncoming) "Incoming · " else "Outgoing · ") + call.timestamp,
+                            color = TgMuted,
+                            fontSize = 12.5.sp,
+                        )
+                    }
+                    Icon(painterResource(CoreR.drawable.ic_tg_calls), null, tint = TgAccent, modifier = Modifier.size(21.dp))
+                }
+                HorizontalDivider(thickness = 0.6.dp, color = TgDivider, modifier = Modifier.padding(start = 72.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SettingsScreen() {
+    val context = LocalContext.current
+    var langOpen by remember { mutableStateOf(false) }
+
+    Column(Modifier.fillMaxSize().background(TgBg)) {
+        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(CoreR.string.tab_settings), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(TgHeader).padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(62.dp).clip(CircleShape).background(TgAccent), contentAlignment = Alignment.Center) {
+                    Text("M", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Metots User", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(6.dp))
+                        AnimatedVerifiedBadge()
+                    }
+                    Text("@metots_user · online", color = TgAccent, fontSize = 13.sp)
+                }
+            }
+
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(TgHeader).padding(14.dp)) {
+                Text("Native Multi-Language Engines", color = TgAccent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Text("Rust Core (JNI): ${if (RustEngineBridge.isActive()) "ACTIVE (.so)" else "JVM Fallback"}", color = Color.White, fontSize = 14.sp)
+                Text("C++20 NDK Media: ${if (NativeMediaBridge.isActive()) "ACTIVE (.so)" else "Ready"}", color = Color.White, fontSize = 14.sp)
+                Text("Backend: Supabase Schema Ready (Offline-First)", color = TgMuted, fontSize = 13.sp)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(TgHeader).clickable { langOpen = true }.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("App Language (6 Locales)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text("EN · ES · AR · FR · JA · TL", color = TgAccent, fontSize = 12.sp)
+            }
+        }
+    }
+
+    if (langOpen) {
+        val locales = listOf("en" to "English", "es" to "Español", "ar" to "العربية", "fr" to "Français", "ja" to "日本語", "tl" to "Tagalog")
+        ModalBottomSheet(onDismissRequest = { langOpen = false }, containerColor = TgHeader) {
+            Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                locales.forEach { (tag, label) ->
+                    Text(
+                        text = label,
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                context.getSystemService(LocaleManager::class.java)?.applicationLocales = LocaleList.forLanguageTags(tag)
+                            }
+                            langOpen = false
+                        }.padding(horizontal = 20.dp, vertical = 14.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TelegramUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessage: () -> Unit) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = TgHeader) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(82.dp).clip(CircleShape).background(user.avatarColor), contentAlignment = Alignment.Center) {
+                Text(user.peerName.take(1), color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(user.peerName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                if (user.isVerified) { Spacer(Modifier.width(6.dp)); AnimatedVerifiedBadge() }
+            }
+            Text("@${user.peerUsername} · ${if (user.isOnline) "online" else "last seen recently"}", color = TgAccent, fontSize = 13.sp)
+            Spacer(Modifier.height(14.dp))
+            Button(
+                onClick = onMessage,
+                colors = ButtonDefaults.buttonColors(containerColor = TgAccent),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().height(44.dp),
+            ) {
+                Icon(painterResource(CoreR.drawable.ic_tg_chats), null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("Send Message", color = Color.White, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                listOf("Media", "Files", "Voice", "Links").forEachIndexed { idx, t ->
+                    Text(
+                        text = t,
+                        color = if (selectedTab == idx) TgAccent else TgMuted,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 13.5.sp,
+                        modifier = Modifier.clickable { selectedTab = idx }.padding(8.dp),
+                    )
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(110.dp), contentAlignment = Alignment.Center) {
+                Text("Shared ${listOf("Media", "Files", "Voice Notes", "Links")[selectedTab]} with ${user.peerName}", color = TgMuted, fontSize = 13.sp)
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun MetotsAppRoot() {
+    var activeTab by remember { mutableIntStateOf(0) }
+    var activeChat by remember { mutableStateOf<ChatThreadUi?>(null) }
+    var profileSheetUser by remember { mutableStateOf<ChatThreadUi?>(null) }
+
+    val openedChat = activeChat
+    if (openedChat != null) {
+        MetotsChatScreen(
+            thread = openedChat,
+            onBack = { activeChat = null },
+            onOpenProfile = { profileSheetUser = it },
+        )
+    } else {
+        Scaffold(
+            containerColor = TgBg,
+            bottomBar = {
+                Row(
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().background(TgHeader).padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val items = listOf(
+                        Triple(CoreR.drawable.ic_tg_chats, stringResource(CoreR.string.tab_chats), 0),
+                        Triple(CoreR.drawable.ic_tg_contacts, stringResource(CoreR.string.tab_people), 1),
+                        Triple(CoreR.drawable.ic_tg_calls, stringResource(CoreR.string.tab_calls), 2),
+                        Triple(CoreR.drawable.ic_tg_settings, stringResource(CoreR.string.tab_settings), 3),
+                    )
+                    items.forEach { (iconRes, label, index) ->
+                        val selected = activeTab == index
+                        val tint = if (selected) TgAccent else TgMuted
+                        Column(
+                            modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { activeTab = index }.padding(horizontal = 14.dp, vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(painterResource(iconRes), contentDescription = label, tint = tint, modifier = Modifier.size(23.dp))
+                            Spacer(Modifier.height(2.dp))
+                            Text(label, color = tint, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        ) { inner ->
+            Box(Modifier.fillMaxSize().statusBarsPadding().padding(inner)) {
+                when (activeTab) {
+                    0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it })
+                    1 -> ContactsScreen(onOpenChat = { activeChat = it })
+                    2 -> CallsScreen()
+                    3 -> SettingsScreen()
+                }
+            }
+        }
+    }
+
+    profileSheetUser?.let { target ->
+        TelegramUserProfileSheet(
+            user = target,
+            onDismiss = { profileSheetUser = null },
+            onMessage = {
+                profileSheetUser = null
+                activeChat = target
+            },
+        )
+    }
+}

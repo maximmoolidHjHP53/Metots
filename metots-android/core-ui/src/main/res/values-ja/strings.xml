@@ -1,1 +1,12 @@
-<resources><string name="app_name">Metots</string><string name="msg_hint">メッセージ</string></resources>
+<resources>
+    <string name="app_name">Metots</string>
+    <string name="tab_chats">チャット</string>
+    <string name="tab_people">連絡先</string>
+    <string name="tab_calls">通話</string>
+    <string name="tab_settings">設定</string>
+    <string name="folder_all">すべて</string>
+    <string name="folder_unread">未読</string>
+    <string name="folder_personal">個人</string>
+    <string name="msg_hint">メッセージ</string>
+    <string name="search_hint">検索</string>
+</resources>

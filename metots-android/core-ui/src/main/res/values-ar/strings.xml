@@ -1,1 +1,12 @@
-<resources><string name="app_name">Metots</string><string name="msg_hint">رسالة</string></resources>
+<resources>
+    <string name="app_name">Metots</string>
+    <string name="tab_chats">المحادثات</string>
+    <string name="tab_people">جهات الاتصال</string>
+    <string name="tab_calls">المكالمات</string>
+    <string name="tab_settings">الإعدادات</string>
+    <string name="folder_all">الكل</string>
+    <string name="folder_unread">غير مقروءة</string>
+    <string name="folder_personal">شخصي</string>
+    <string name="msg_hint">رسالة</string>
+    <string name="search_hint">بحث</string>
+</resources>

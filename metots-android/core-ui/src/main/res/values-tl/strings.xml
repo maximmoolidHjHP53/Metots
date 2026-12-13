@@ -1,1 +1,12 @@
-<resources><string name="app_name">Metots</string><string name="msg_hint">Mensahe</string></resources>
+<resources>
+    <string name="app_name">Metots</string>
+    <string name="tab_chats">Mga Chat</string>
+    <string name="tab_people">Mga Contact</string>
+    <string name="tab_calls">Mga Tawag</string>
+    <string name="tab_settings">Mga Setting</string>
+    <string name="folder_all">Lahat</string>
+    <string name="folder_unread">Hindi pa nababasa</string>
+    <string name="folder_personal">Personal</string>
+    <string name="msg_hint">Mensahe</string>
+    <string name="search_hint">Maghanap</string>
+</resources>
