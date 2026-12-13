@@ -74,7 +74,7 @@ fun ChatsListScreen(
                     modifier = Modifier.fillMaxWidth().height(38.dp).clip(RoundedCornerShape(19.dp)).background(Color(0xFF242F3D)).padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(painterResource(CoreR.drawable.ic_tg_search), null, tint = TgMuted, modifier = Modifier.size(16.dp))
+                    Icon(painterResource(CoreR.drawable.ic_metots_search), null, tint = TgMuted, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Box(Modifier.weight(1f)) {
                         if (query.isEmpty()) Text(stringResource(CoreR.string.search_hint), color = TgMuted, fontSize = 14.sp)
@@ -86,7 +86,7 @@ fun ChatsListScreen(
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                // Telegram Folder Tabs
+                // Metots Folder Tabs
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     listOf(
                         stringResource(CoreR.string.folder_all),
@@ -152,14 +152,14 @@ fun ChatsListScreen(
                                     Spacer(Modifier.width(5.dp))
                                     AnimatedVerifiedBadge()
                                 }
-                                if (chat.muted) { Spacer(Modifier.width(5.dp)); Icon(painterResource(CoreR.drawable.ic_tg_mute), null, tint = TgMuted, modifier = Modifier.size(14.dp)) }
+                                if (chat.muted) { Spacer(Modifier.width(5.dp)); Icon(painterResource(CoreR.drawable.ic_metots_mute), null, tint = TgMuted, modifier = Modifier.size(14.dp)) }
                                 Spacer(Modifier.weight(1f))
                                 Text(chat.timestamp, color = if (chat.unreadCount > 0) TgAccent else TgMuted, fontSize = 12.sp)
                             }
                             Spacer(Modifier.height(3.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(chat.lastMessage, color = TgMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                                if (chat.pinned && chat.unreadCount == 0) Icon(painterResource(CoreR.drawable.ic_tg_pin), null, tint = TgMuted, modifier = Modifier.size(15.dp))
+                                if (chat.pinned && chat.unreadCount == 0) Icon(painterResource(CoreR.drawable.ic_metots_pin), null, tint = TgMuted, modifier = Modifier.size(15.dp))
                                 if (chat.unreadCount > 0) {
                                     Box(
                                         modifier = Modifier.clip(CircleShape).background(if (chat.muted) TgMuted else TgAccent).padding(horizontal = 7.dp, vertical = 2.dp),

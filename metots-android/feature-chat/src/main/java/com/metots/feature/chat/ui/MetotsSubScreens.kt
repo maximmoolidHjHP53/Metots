@@ -93,7 +93,7 @@ fun CallsScreen() {
                             fontSize = 12.5.sp,
                         )
                     }
-                    Icon(painterResource(CoreR.drawable.ic_tg_calls), null, tint = TgAccent, modifier = Modifier.size(21.dp))
+                    Icon(painterResource(CoreR.drawable.ic_metots_calls), null, tint = TgAccent, modifier = Modifier.size(21.dp))
                 }
                 HorizontalDivider(thickness = 0.6.dp, color = TgDivider, modifier = Modifier.padding(start = 72.dp))
             }
@@ -172,7 +172,7 @@ fun SettingsScreen() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TelegramUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessage: () -> Unit) {
+fun MetotsUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessage: () -> Unit) {
     var selectedTab by remember { mutableIntStateOf(0) }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = TgHeader) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -192,7 +192,7 @@ fun TelegramUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessag
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth().height(44.dp),
             ) {
-                Icon(painterResource(CoreR.drawable.ic_tg_chats), null, tint = Color.White, modifier = Modifier.size(18.dp))
+                Icon(painterResource(CoreR.drawable.ic_metots_chats), null, tint = Color.White, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Send Message", color = Color.White, fontWeight = FontWeight.Bold)
             }
@@ -239,10 +239,10 @@ fun MetotsAppRoot() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val items = listOf(
-                        Triple(CoreR.drawable.ic_tg_chats, stringResource(CoreR.string.tab_chats), 0),
-                        Triple(CoreR.drawable.ic_tg_contacts, stringResource(CoreR.string.tab_people), 1),
-                        Triple(CoreR.drawable.ic_tg_calls, stringResource(CoreR.string.tab_calls), 2),
-                        Triple(CoreR.drawable.ic_tg_settings, stringResource(CoreR.string.tab_settings), 3),
+                        Triple(CoreR.drawable.ic_metots_chats, stringResource(CoreR.string.tab_chats), 0),
+                        Triple(CoreR.drawable.ic_metots_contacts, stringResource(CoreR.string.tab_people), 1),
+                        Triple(CoreR.drawable.ic_metots_calls, stringResource(CoreR.string.tab_calls), 2),
+                        Triple(CoreR.drawable.ic_metots_settings, stringResource(CoreR.string.tab_settings), 3),
                     )
                     items.forEach { (iconRes, label, index) ->
                         val selected = activeTab == index
@@ -271,7 +271,7 @@ fun MetotsAppRoot() {
     }
 
     profileSheetUser?.let { target ->
-        TelegramUserProfileSheet(
+        MetotsUserProfileSheet(
             user = target,
             onDismiss = { profileSheetUser = null },
             onMessage = {

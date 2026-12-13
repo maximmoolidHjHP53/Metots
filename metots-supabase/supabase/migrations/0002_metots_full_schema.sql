@@ -1,4 +1,4 @@
--- Metots Full Telegram Schema (Ready to push to Supabase later)
+-- Metots Full Metots Schema (Ready to push to Supabase later)
 create table if not exists public.metots_profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text unique not null,

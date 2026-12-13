@@ -41,7 +41,7 @@ fun AnimatedVerifiedBadge() {
         modifier = Modifier.size(18.dp).scale(pulse).clip(CircleShape)
             .background(Brush.linearGradient(listOf(Color(0xFF00C6FF), Color(0xFF0072FF)))),
         contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(CoreR.drawable.ic_tg_check), null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+    ) { Icon(painterResource(CoreR.drawable.ic_metots_check), null, tint = Color.White, modifier = Modifier.size(12.dp)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -58,7 +58,7 @@ fun MetotsChatScreen(
     var attachSheetOpen by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
-        // Programmatic Telegram Doodle Wallpaper
+        // Programmatic Metots Doodle Wallpaper
         Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D1117), Color(0xFF131B2E), Color(0xFF0B0E14))))) {
             val step = 64.dp.toPx()
             val tint = Color.White.copy(alpha = 0.045f)
@@ -77,12 +77,12 @@ fun MetotsChatScreen(
         }
 
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            // Telegram Top Header
+            // Metots Top Header
             Row(
                 modifier = Modifier.fillMaxWidth().height(56.dp).background(Color(0xEE17212B)).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(CoreR.drawable.ic_tg_back), null, tint = Color.White, modifier = Modifier.size(36.dp).clickable(onClick = onBack).padding(6.dp))
+                Icon(painterResource(CoreR.drawable.ic_metots_back), null, tint = Color.White, modifier = Modifier.size(36.dp).clickable(onClick = onBack).padding(6.dp))
                 Box(
                     modifier = Modifier.size(40.dp).clip(CircleShape).background(thread.avatarColor).clickable { onOpenProfile(thread) },
                     contentAlignment = Alignment.Center,
@@ -99,7 +99,7 @@ fun MetotsChatScreen(
                         fontSize = 12.sp,
                     )
                 }
-                Icon(painterResource(CoreR.drawable.ic_tg_calls), null, tint = Color.White, modifier = Modifier.size(22.dp).padding(end = 4.dp))
+                Icon(painterResource(CoreR.drawable.ic_metots_calls), null, tint = Color.White, modifier = Modifier.size(22.dp).padding(end = 4.dp))
             }
 
             // Messages Feed
@@ -140,7 +140,7 @@ fun MetotsChatScreen(
                             Row(Modifier.align(Alignment.End).padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 m.reaction?.let { Text("$it ", fontSize = 12.sp) }
                                 Text(m.timestamp, color = Color(0xFF8FA8C2), fontSize = 10.5.sp)
-                                if (m.mine) { Spacer(Modifier.width(4.dp)); Icon(painterResource(if (m.isRead) CoreR.drawable.ic_tg_ticks_double else CoreR.drawable.ic_tg_ticks_single), null, tint = Color(0xFF64B5F6), modifier = Modifier.size(14.dp)) }
+                                if (m.mine) { Spacer(Modifier.width(4.dp)); Icon(painterResource(if (m.isRead) CoreR.drawable.ic_metots_ticks_double else CoreR.drawable.ic_metots_ticks_single), null, tint = Color(0xFF64B5F6), modifier = Modifier.size(14.dp)) }
                             }
                         }
                     }
@@ -159,11 +159,11 @@ fun MetotsChatScreen(
                         Text("Reply to ${target.senderName}", color = Color(0xFF5288C1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(target.text.ifBlank { "[${target.kind}]" }, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Icon(painterResource(CoreR.drawable.ic_tg_close), null, tint = Color(0xFF7F91A4), modifier = Modifier.size(28.dp).clickable { replyingTo = null }.padding(5.dp))
+                    Icon(painterResource(CoreR.drawable.ic_metots_close), null, tint = Color(0xFF7F91A4), modifier = Modifier.size(28.dp).clickable { replyingTo = null }.padding(5.dp))
                 }
             }
 
-            // Telegram Bottom Composer Bar
+            // Metots Bottom Composer Bar
             Row(
                 modifier = Modifier.fillMaxWidth().background(Color(0xFF17212B)).padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -171,7 +171,7 @@ fun MetotsChatScreen(
                 Box(
                     modifier = Modifier.size(38.dp).clip(CircleShape).background(Color(0xFF242F3D)).clickable { attachSheetOpen = true },
                     contentAlignment = Alignment.Center,
-                ) { Icon(painterResource(CoreR.drawable.ic_tg_attach), null, tint = Color(0xFF7F91A4), modifier = Modifier.size(20.dp)) }
+                ) { Icon(painterResource(CoreR.drawable.ic_metots_attach), null, tint = Color(0xFF7F91A4), modifier = Modifier.size(20.dp)) }
                 Spacer(Modifier.width(8.dp))
                 Box(
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color(0xFF242F3D)).padding(horizontal = 14.dp, vertical = 10.dp)
@@ -191,7 +191,7 @@ fun MetotsChatScreen(
                             msgs.add(ChatMessageUi("v_${System.nanoTime()}", "You", "", true, "now", kind = "voice", voiceSeconds = 8))
                         },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(painterResource(CoreR.drawable.ic_tg_mic), null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                    ) { Icon(painterResource(CoreR.drawable.ic_metots_mic), null, tint = Color.White, modifier = Modifier.size(20.dp)) }
                 } else {
                     Box(
                         modifier = Modifier.size(42.dp).clip(CircleShape).background(Color(0xFF5288C1)).clickable {
@@ -203,7 +203,7 @@ fun MetotsChatScreen(
                             }
                         },
                         contentAlignment = Alignment.Center,
-                    ) { Icon(painterResource(CoreR.drawable.ic_tg_send), null, tint = Color.White, modifier = Modifier.size(19.dp)) }
+                    ) { Icon(painterResource(CoreR.drawable.ic_metots_send), null, tint = Color.White, modifier = Modifier.size(19.dp)) }
                 }
             }
         }
@@ -222,27 +222,27 @@ fun MetotsChatScreen(
                         })
                     }
                 }
-                Row(modifier = Modifier.fillMaxWidth().clickable { replyingTo = target; reactTarget = null }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(CoreR.drawable.ic_tg_reply), null, tint = Color.White, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text("Reply", color = Color.White, fontSize = 16.sp) }
+                Row(modifier = Modifier.fillMaxWidth().clickable { replyingTo = target; reactTarget = null }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(CoreR.drawable.ic_metots_reply), null, tint = Color.White, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text("Reply", color = Color.White, fontSize = 16.sp) }
                 Spacer(Modifier.height(10.dp))
             }
         }
     }
 
-    // Telegram Attachment Sheet (Auto-Collage, Gallery, Voice, Location)
+    // Metots Attachment Sheet (Auto-Collage, Gallery, Voice, Location)
     if (attachSheetOpen) {
         ModalBottomSheet(onDismissRequest = { attachSheetOpen = false }, containerColor = Color(0xFF17212B)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("Share Media & Files", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    AttachOption(CoreR.drawable.ic_tg_gallery, "Auto-Collage", Color(0xFF0095F6)) {
+                    AttachOption(CoreR.drawable.ic_metots_gallery, "Auto-Collage", Color(0xFF0095F6)) {
                         msgs.add(ChatMessageUi("c_${System.nanoTime()}", "You", "Shared 3 photos", true, "now", kind = "collage", mediaColors = listOf(Color(0xFF8B7CFF), Color(0xFFFF6B9A), Color(0xFF00C6FF))))
                         attachSheetOpen = false
                     }
-                    AttachOption(CoreR.drawable.ic_tg_mic, "Voice Note", Color(0xFF30D158)) {
+                    AttachOption(CoreR.drawable.ic_metots_mic, "Voice Note", Color(0xFF30D158)) {
                         msgs.add(ChatMessageUi("v_${System.nanoTime()}", "You", "", true, "now", kind = "voice", voiceSeconds = 12))
                         attachSheetOpen = false
                     }
-                    AttachOption(CoreR.drawable.ic_tg_location, "Location", Color(0xFFFF9F0A)) {
+                    AttachOption(CoreR.drawable.ic_metots_location, "Location", Color(0xFFFF9F0A)) {
                         msgs.add(ChatMessageUi("l_${System.nanoTime()}", "You", "Location: Fatima, General Santos City", true, "now"))
                         attachSheetOpen = false
                     }
@@ -282,7 +282,7 @@ private fun VoiceNotePlayerBlock(seconds: Int) {
         Box(
             modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF5288C1)).clickable { playing = !playing },
             contentAlignment = Alignment.Center,
-        ) { Icon(painterResource(if (playing) CoreR.drawable.ic_tg_pause else CoreR.drawable.ic_tg_play), null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+        ) { Icon(painterResource(if (playing) CoreR.drawable.ic_metots_pause else CoreR.drawable.ic_metots_play), null, tint = Color.White, modifier = Modifier.size(18.dp)) }
         Spacer(Modifier.width(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             bars.forEachIndexed { idx, h ->
