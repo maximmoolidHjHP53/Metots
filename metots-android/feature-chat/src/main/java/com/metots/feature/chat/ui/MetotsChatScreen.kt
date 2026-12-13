@@ -140,7 +140,7 @@ fun MetotsChatScreen(
                             Row(Modifier.align(Alignment.End).padding(top = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                                 m.reaction?.let { Text("$it ", fontSize = 12.sp) }
                                 Text(m.timestamp, color = Color(0xFF8FA8C2), fontSize = 10.5.sp)
-                                if (m.mine) Text(if (m.isRead) " ✓✓" else " ✓", color = Color(0xFF64B5F6), fontSize = 10.5.sp)
+                                if (m.mine) { Spacer(Modifier.width(4.dp)); Icon(painterResource(if (m.isRead) CoreR.drawable.ic_tg_ticks_double else CoreR.drawable.ic_tg_ticks_single), null, tint = Color(0xFF64B5F6), modifier = Modifier.size(14.dp)) }
                             }
                         }
                     }
@@ -159,7 +159,7 @@ fun MetotsChatScreen(
                         Text("Reply to ${target.senderName}", color = Color(0xFF5288C1), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         Text(target.text.ifBlank { "[${target.kind}]" }, color = Color.White, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("✕", color = Color(0xFF7F91A4), modifier = Modifier.clickable { replyingTo = null }.padding(6.dp))
+                    Icon(painterResource(CoreR.drawable.ic_tg_close), null, tint = Color(0xFF7F91A4), modifier = Modifier.size(28.dp).clickable { replyingTo = null }.padding(5.dp))
                 }
             }
 
@@ -222,7 +222,7 @@ fun MetotsChatScreen(
                         })
                     }
                 }
-                Text("↩ Reply", color = Color.White, fontSize = 16.sp, modifier = Modifier.fillMaxWidth().clickable { replyingTo = target; reactTarget = null }.padding(vertical = 8.dp))
+                Row(modifier = Modifier.fillMaxWidth().clickable { replyingTo = target; reactTarget = null }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { Icon(painterResource(CoreR.drawable.ic_tg_reply), null, tint = Color.White, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text("Reply", color = Color.White, fontSize = 16.sp) }
                 Spacer(Modifier.height(10.dp))
             }
         }
@@ -243,7 +243,7 @@ fun MetotsChatScreen(
                         attachSheetOpen = false
                     }
                     AttachOption(CoreR.drawable.ic_tg_location, "Location", Color(0xFFFF9F0A)) {
-                        msgs.add(ChatMessageUi("l_${System.nanoTime()}", "You", "📍 Fatima, General Santos City", true, "now"))
+                        msgs.add(ChatMessageUi("l_${System.nanoTime()}", "You", "Location: Fatima, General Santos City", true, "now"))
                         attachSheetOpen = false
                     }
                 }
@@ -282,7 +282,7 @@ private fun VoiceNotePlayerBlock(seconds: Int) {
         Box(
             modifier = Modifier.size(36.dp).clip(CircleShape).background(Color(0xFF5288C1)).clickable { playing = !playing },
             contentAlignment = Alignment.Center,
-        ) { Text(if (playing) "❚❚" else "▶", color = Color.White, fontSize = 13.sp) }
+        ) { Icon(painterResource(if (playing) CoreR.drawable.ic_tg_pause else CoreR.drawable.ic_tg_play), null, tint = Color.White, modifier = Modifier.size(18.dp)) }
         Spacer(Modifier.width(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
             bars.forEachIndexed { idx, h ->
