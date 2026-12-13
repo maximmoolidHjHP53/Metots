@@ -51,10 +51,10 @@ jobs:
 
       - name: Build Android APK (Incremental + Cached)
         working-directory: metots-android
-        run: gradle :app:assembleDebug --build-cache --parallel --daemon
+        run: gradle :app:assembleRelease --build-cache --parallel --daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: metots-apk
-          path: metots-android/app/build/outputs/apk/debug/*.apk
+          path: metots-android/app/build/outputs/apk/release/*.apk
           compression-level: 1

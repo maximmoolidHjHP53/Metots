@@ -3,8 +3,12 @@ package com.metots.feature.chat.ui
 import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,8 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,17 +34,37 @@ import com.metots.core.ui.R as CoreR
 import com.metots.feature.chat.data.MetotsLocalRepository
 import com.metots.feature.chat.model.ChatThreadUi
 
+/** Telegram-style spring press animation for buttons, rows, and tabs (GPU-accelerated graphicsLayer). */
+fun Modifier.tgBounceClick(onClick: () -> Unit): Modifier = composed {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = 550f),
+        label = "tgBounce",
+    )
+    this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+}
+
 @Composable
 fun ContactsScreen(onOpenChat: (ChatThreadUi) -> Unit) {
     val contacts = MetotsLocalRepository.threads
     Column(Modifier.fillMaxSize().background(TgBg)) {
-        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().background(TgHeader).statusBarsPadding().height(56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(stringResource(CoreR.string.tab_people), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(contacts, key = { "ct_${it.id}" }) { person ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().clickable { onOpenChat(person) }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth().tgBounceClick { onOpenChat(person) }.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(46.dp).clip(CircleShape).background(person.avatarColor), contentAlignment = Alignment.Center) {
@@ -48,7 +74,7 @@ fun ContactsScreen(onOpenChat: (ChatThreadUi) -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(person.peerName, color = Color.White, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold)
-                            if (person.isVerified) { Spacer(Modifier.width(5.dp)); AnimatedVerifiedBadge() }
+                            if (person.isVerified) { Spacer(Modifier.width(5.dp)); MetotsVerifiedBadge() }
                         }
                         Text(
                             text = if (person.isOnline) "online" else "last seen recently",
@@ -67,13 +93,16 @@ fun ContactsScreen(onOpenChat: (ChatThreadUi) -> Unit) {
 fun CallsScreen() {
     val calls = MetotsLocalRepository.callLogs
     Column(Modifier.fillMaxSize().background(TgBg)) {
-        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().background(TgHeader).statusBarsPadding().height(56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(stringResource(CoreR.string.tab_calls), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(calls, key = { it.id }) { call ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxWidth().tgBounceClick {}.padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF242F3D)), contentAlignment = Alignment.Center) {
@@ -108,7 +137,10 @@ fun SettingsScreen() {
     var langOpen by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxSize().background(TgBg)) {
-        Row(Modifier.fillMaxWidth().height(56.dp).background(TgHeader).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth().background(TgHeader).statusBarsPadding().height(56.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(stringResource(CoreR.string.tab_settings), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -124,7 +156,7 @@ fun SettingsScreen() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Metots User", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(6.dp))
-                        AnimatedVerifiedBadge()
+                        MetotsVerifiedBadge()
                     }
                     Text("@metots_user · online", color = TgAccent, fontSize = 13.sp)
                 }
@@ -139,7 +171,7 @@ fun SettingsScreen() {
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(TgHeader).clickable { langOpen = true }.padding(16.dp),
+                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(TgHeader).tgBounceClick { langOpen = true }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("App Language (6 Locales)", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -157,7 +189,7 @@ fun SettingsScreen() {
                         text = label,
                         color = Color.White,
                         fontSize = 16.sp,
-                        modifier = Modifier.fillMaxWidth().clickable {
+                        modifier = Modifier.fillMaxWidth().tgBounceClick {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 context.getSystemService(LocaleManager::class.java)?.applicationLocales = LocaleList.forLanguageTags(tag)
                             }
@@ -182,7 +214,7 @@ fun MetotsUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessage:
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(user.peerName, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                if (user.isVerified) { Spacer(Modifier.width(6.dp)); AnimatedVerifiedBadge() }
+                if (user.isVerified) { Spacer(Modifier.width(6.dp)); MetotsVerifiedBadge() }
             }
             Text("@${user.peerUsername} · ${if (user.isOnline) "online" else "last seen recently"}", color = TgAccent, fontSize = 13.sp)
             Spacer(Modifier.height(14.dp))
@@ -204,7 +236,7 @@ fun MetotsUserProfileSheet(user: ChatThreadUi, onDismiss: () -> Unit, onMessage:
                         color = if (selectedTab == idx) TgAccent else TgMuted,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.5.sp,
-                        modifier = Modifier.clickable { selectedTab = idx }.padding(8.dp),
+                        modifier = Modifier.tgBounceClick { selectedTab = idx }.padding(8.dp),
                     )
                 }
             }
@@ -222,49 +254,64 @@ fun MetotsAppRoot() {
     var activeChat by remember { mutableStateOf<ChatThreadUi?>(null) }
     var profileSheetUser by remember { mutableStateOf<ChatThreadUi?>(null) }
 
-    val openedChat = activeChat
-    if (openedChat != null) {
-        MetotsChatScreen(
-            thread = openedChat,
-            onBack = { activeChat = null },
-            onOpenProfile = { profileSheetUser = it },
-        )
-    } else {
-        Scaffold(
-            containerColor = TgBg,
-            bottomBar = {
-                Row(
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().background(TgHeader).padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceAround,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val items = listOf(
-                        Triple(CoreR.drawable.ic_metots_chats, stringResource(CoreR.string.tab_chats), 0),
-                        Triple(CoreR.drawable.ic_metots_contacts, stringResource(CoreR.string.tab_people), 1),
-                        Triple(CoreR.drawable.ic_metots_calls, stringResource(CoreR.string.tab_calls), 2),
-                        Triple(CoreR.drawable.ic_metots_settings, stringResource(CoreR.string.tab_settings), 3),
-                    )
-                    items.forEach { (iconRes, label, index) ->
-                        val selected = activeTab == index
-                        val tint = if (selected) TgAccent else TgMuted
-                        Column(
-                            modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable { activeTab = index }.padding(horizontal = 14.dp, vertical = 4.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Icon(painterResource(iconRes), contentDescription = label, tint = tint, modifier = Modifier.size(23.dp))
-                            Spacer(Modifier.height(2.dp))
-                            Text(label, color = tint, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+    // Smooth Telegram Slide + Parallax Screen Transition
+    AnimatedContent(
+        targetState = activeChat,
+        transitionSpec = {
+            if (targetState != null) {
+                (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 } + fadeOut(tween(220)))
+            } else {
+                (slideInHorizontally(tween(260, easing = FastOutSlowInEasing)) { -it / 4 } + fadeIn(tween(220))) togetherWith
+                    (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { it } + fadeOut(tween(220)))
+            }
+        },
+        label = "metotsScreenSlide",
+        modifier = Modifier.fillMaxSize().background(TgBg),
+    ) { openedChat ->
+        if (openedChat != null) {
+            MetotsChatScreen(
+                thread = openedChat,
+                onBack = { activeChat = null },
+                onOpenProfile = { profileSheetUser = it },
+            )
+        } else {
+            Scaffold(
+                containerColor = TgBg,
+                bottomBar = {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().background(TgHeader).navigationBarsPadding().padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceAround,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val items = listOf(
+                            Triple(CoreR.drawable.ic_metots_chats, stringResource(CoreR.string.tab_chats), 0),
+                            Triple(CoreR.drawable.ic_metots_contacts, stringResource(CoreR.string.tab_people), 1),
+                            Triple(CoreR.drawable.ic_metots_calls, stringResource(CoreR.string.tab_calls), 2),
+                            Triple(CoreR.drawable.ic_metots_settings, stringResource(CoreR.string.tab_settings), 3),
+                        )
+                        items.forEach { (iconRes, label, index) ->
+                            val selected = activeTab == index
+                            val tint by animateColorAsState(if (selected) TgAccent else TgMuted, tween(180), label = "tabTint")
+                            Column(
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).tgBounceClick { activeTab = index }.padding(horizontal = 14.dp, vertical = 4.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Icon(painterResource(iconRes), contentDescription = label, tint = tint, modifier = Modifier.size(23.dp))
+                                Spacer(Modifier.height(2.dp))
+                                Text(label, color = tint, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                            }
                         }
                     }
                 }
-            }
-        ) { inner ->
-            Box(Modifier.fillMaxSize().statusBarsPadding().padding(inner)) {
-                when (activeTab) {
-                    0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it })
-                    1 -> ContactsScreen(onOpenChat = { activeChat = it })
-                    2 -> CallsScreen()
-                    3 -> SettingsScreen()
+            ) { inner ->
+                Box(Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding())) {
+                    when (activeTab) {
+                        0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it })
+                        1 -> ContactsScreen(onOpenChat = { activeChat = it })
+                        2 -> CallsScreen()
+                        3 -> SettingsScreen()
+                    }
                 }
             }
         }

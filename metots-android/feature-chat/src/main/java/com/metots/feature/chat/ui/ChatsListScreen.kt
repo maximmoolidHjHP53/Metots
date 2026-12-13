@@ -61,11 +61,11 @@ fun ChatsListScreen(
     Box(modifier = Modifier.fillMaxSize().background(TgBg)) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Top Bar + Search Pill
-            Column(modifier = Modifier.fillMaxWidth().background(TgHeader).padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Column(modifier = Modifier.fillMaxWidth().background(TgHeader).statusBarsPadding().padding(horizontal = 14.dp, vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(CoreR.string.app_name), color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(6.dp))
-                    AnimatedVerifiedBadge()
+                    MetotsVerifiedBadge()
                     Spacer(Modifier.weight(1f))
                     Text("${threads.sumOf { it.unreadCount }} unread", color = TgAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
@@ -150,7 +150,7 @@ fun ChatsListScreen(
                                 Text(chat.peerName, color = Color.White, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (chat.isVerified) {
                                     Spacer(Modifier.width(5.dp))
-                                    AnimatedVerifiedBadge()
+                                    MetotsVerifiedBadge()
                                 }
                                 if (chat.muted) { Spacer(Modifier.width(5.dp)); Icon(painterResource(CoreR.drawable.ic_metots_mute), null, tint = TgMuted, modifier = Modifier.size(14.dp)) }
                                 Spacer(Modifier.weight(1f))

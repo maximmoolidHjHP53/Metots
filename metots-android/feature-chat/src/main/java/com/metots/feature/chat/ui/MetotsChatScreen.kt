@@ -34,14 +34,12 @@ import com.metots.feature.chat.model.ChatMessageUi
 import com.metots.feature.chat.model.ChatThreadUi
 
 @Composable
-fun AnimatedVerifiedBadge() {
-    val inf = rememberInfiniteTransition(label = "badge")
-    val pulse by inf.animateFloat(0.92f, 1.12f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "s")
+fun MetotsVerifiedBadge() {
     Box(
-        modifier = Modifier.size(18.dp).scale(pulse).clip(CircleShape)
+        modifier = Modifier.size(18.dp).clip(CircleShape)
             .background(Brush.linearGradient(listOf(Color(0xFF00C6FF), Color(0xFF0072FF)))),
         contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(CoreR.drawable.ic_metots_check), null, tint = Color.White, modifier = Modifier.size(12.dp)) }
+    ) { Icon(painterResource(CoreR.drawable.ic_metots_check), null, tint = Color.White, modifier = Modifier.size(11.dp)) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -58,22 +56,27 @@ fun MetotsChatScreen(
     var attachSheetOpen by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
-        // Programmatic Metots Doodle Wallpaper
+        // Single-Path Cached Metots Doodle Wallpaper (1 GPU draw call = 120 FPS)
+        val doodlePath = remember { androidx.compose.ui.graphics.Path() }
         Canvas(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0D1117), Color(0xFF131B2E), Color(0xFF0B0E14))))) {
-            val step = 64.dp.toPx()
-            val tint = Color.White.copy(alpha = 0.045f)
-            var y = step / 2f
-            var row = 0
-            while (y < size.height) {
-                var x = if (row % 2 == 0) step / 2f else step
-                while (x < size.width) {
-                    drawCircle(tint, 9.dp.toPx(), Offset(x, y), style = Stroke(1.2.dp.toPx()))
-                    drawLine(tint, Offset(x + 16.dp.toPx(), y - 7.dp.toPx()), Offset(x + 26.dp.toPx(), y + 7.dp.toPx()), 1.2.dp.toPx())
-                    x += step
+            if (doodlePath.isEmpty) {
+                val step = 68.dp.toPx()
+                val r = 9.dp.toPx()
+                var y = step / 2f
+                var row = 0
+                while (y < size.height) {
+                    var x = if (row % 2 == 0) step / 2f else step
+                    while (x < size.width) {
+                        doodlePath.addOval(androidx.compose.ui.geometry.Rect(x - r, y - r, x + r, y + r))
+                        doodlePath.moveTo(x + 16.dp.toPx(), y - 7.dp.toPx())
+                        doodlePath.lineTo(x + 26.dp.toPx(), y + 7.dp.toPx())
+                        x += step
+                    }
+                    y += step
+                    row++
                 }
-                y += step
-                row++
             }
+            drawPath(doodlePath, Color.White.copy(alpha = 0.045f), style = Stroke(1.2.dp.toPx()))
         }
 
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -91,7 +94,7 @@ fun MetotsChatScreen(
                 Column(Modifier.weight(1f).clickable { onOpenProfile(thread) }) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(thread.peerName, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (thread.isVerified) { Spacer(Modifier.width(5.dp)); AnimatedVerifiedBadge() }
+                        if (thread.isVerified) { Spacer(Modifier.width(5.dp)); MetotsVerifiedBadge() }
                     }
                     Text(
                         text = if (thread.isOnline) "online" else "last seen recently",
