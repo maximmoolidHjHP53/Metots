@@ -1,0 +1,11 @@
+[package]
+name = "metots_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "metots_core"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+jni = "0.21"

@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(metots_native LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_library(metots_native SHARED src/cpp/media_processor.cpp)
+find_library(log-lib log)
+target_link_libraries(metots_native ${log-lib})
