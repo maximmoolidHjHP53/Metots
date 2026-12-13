@@ -1,20 +1,60 @@
-name: Metots APK
-on: [push, workflow_dispatch]
+name: Metots Fast Cached APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: metots-build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.9' }
-      - working-directory: metots-core-rust
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Rust toolchains, cargo-ndk, and compiled .so libs
+        id: rust-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.rustup
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            metots-core-rust/target
+            metots-android/core-java-sys/src/main/jniLibs
+          key: rust-ndk-${{ runner.os }}-${{ hashFiles('metots-core-rust/Cargo.toml', 'metots-core-rust/src/**') }}
+          restore-keys: |
+            rust-ndk-${{ runner.os }}-
+
+      - name: Install Rust targets & cargo-ndk (only on cache miss)
+        if: steps.rust-cache.outputs.cache-hit != 'true'
+        working-directory: metots-core-rust
         run: |
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
-          cargo install cargo-ndk --locked
+          command -v cargo-ndk >/dev/null 2>&1 || cargo install cargo-ndk --locked
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 -o ../metots-android/core-java-sys/src/main/jniLibs build --release
-      - working-directory: metots-android
-        run: gradle :app:assembleDebug --no-daemon
+
+      - name: Setup Gradle with full dependency & build caching
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-read-only: false
+
+      - name: Build Android APK (Incremental + Cached)
+        working-directory: metots-android
+        run: gradle :app:assembleDebug --build-cache --parallel --daemon
+
       - uses: actions/upload-artifact@v4
-        with: { name: metots-apk, path: metots-android/app/build/outputs/apk/debug/*.apk }
+        with:
+          name: metots-apk
+          path: metots-android/app/build/outputs/apk/debug/*.apk
+          compression-level: 1
