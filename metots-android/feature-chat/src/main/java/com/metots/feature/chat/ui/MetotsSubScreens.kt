@@ -278,41 +278,65 @@ fun MetotsAppRoot() {
                 onOpenProfile = { profileSheetUser = it },
             )
         } else {
-            Scaffold(
-                containerColor = TgBg,
-                bottomBar = {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().background(TgHeader).navigationBarsPadding().padding(vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceAround,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        val items = listOf(
-                            Triple(CoreR.drawable.ic_metots_chats, stringResource(CoreR.string.tab_chats), 0),
-                            Triple(CoreR.drawable.ic_metots_contacts, stringResource(CoreR.string.tab_people), 1),
-                            Triple(CoreR.drawable.ic_metots_calls, stringResource(CoreR.string.tab_calls), 2),
-                            Triple(CoreR.drawable.ic_metots_settings, stringResource(CoreR.string.tab_settings), 3),
-                        )
-                        items.forEach { (iconRes, label, index) ->
-                            val selected = activeTab == index
-                            val tint by animateColorAsState(if (selected) TgAccent else TgMuted, tween(180), label = "tabTint")
-                            Column(
-                                modifier = Modifier.clip(RoundedCornerShape(14.dp)).tgBounceClick { activeTab = index }.padding(horizontal = 14.dp, vertical = 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                Icon(painterResource(iconRes), contentDescription = label, tint = tint, modifier = Modifier.size(23.dp))
+            Box(Modifier.fillMaxSize().background(TgBg)) {
+                when (activeTab) {
+                    0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it }, onOpenStory = { viewingStoryIdx = it }, onAddStory = { addStoryOpen = true })
+                    1 -> ContactsScreen(onOpenChat = { activeChat = it })
+                    2 -> SettingsScreen()
+                    3 -> CallsScreen()
+                }
+
+                // Floating Glass Bottom Navigation Capsule (matching Telegram's translucent pill bar)
+                val unreadTotal = MetotsLocalRepository.threads.sumOf { it.unreadCount }
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding()
+                        .padding(horizontal = 18.dp, vertical = 10.dp)
+                        .fillMaxWidth()
+                        .clip(CircleShape)
+                        .background(Color(0xEB17212B))
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val items = listOf(
+                        Triple(CoreR.drawable.ic_metots_chats, stringResource(CoreR.string.tab_chats), 0),
+                        Triple(CoreR.drawable.ic_metots_contacts, stringResource(CoreR.string.tab_people), 1),
+                        Triple(CoreR.drawable.ic_metots_settings, stringResource(CoreR.string.tab_settings), 2),
+                        Triple(CoreR.drawable.ic_metots_profile, "Profile", 3),
+                    )
+                    items.forEach { (iconRes, label, index) ->
+                        val selected = activeTab == index
+                        val tint by animateColorAsState(if (selected) Color(0xFF64B5F6) else TgMuted, tween(180), label = "tabTint")
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(if (selected) TgAccent.copy(alpha = 0.20f) else Color.Transparent)
+                                .tgBounceClick { activeTab = index }
+                                .padding(horizontal = 14.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Box {
+                                    Icon(painterResource(iconRes), contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
+                                    if (index == 0 && unreadTotal > 0) {
+                                        Box(
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .offset(x = 8.dp, y = (-3).dp)
+                                                .clip(CircleShape)
+                                                .background(TgAccent)
+                                                .padding(horizontal = 4.dp),
+                                        ) {
+                                            Text("$unreadTotal", color = Color.White, fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                }
                                 Spacer(Modifier.height(2.dp))
-                                Text(label, color = tint, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                                Text(label, color = tint, fontSize = 10.5.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
                             }
                         }
-                    }
-                }
-            ) { inner ->
-                Box(Modifier.fillMaxSize().padding(bottom = inner.calculateBottomPadding())) {
-                    when (activeTab) {
-                        0 -> ChatsListScreen(onOpenChat = { activeChat = it }, onOpenProfile = { profileSheetUser = it }, onOpenStory = { viewingStoryIdx = it }, onAddStory = { addStoryOpen = true })
-                        1 -> ContactsScreen(onOpenChat = { activeChat = it })
-                        2 -> CallsScreen()
-                        3 -> SettingsScreen()
                     }
                 }
             }
