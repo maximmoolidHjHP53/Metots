@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -49,6 +51,7 @@ val TgAccent = Color(0xFF5288C1)
 val TgMuted = Color(0xFF7F91A4)
 val TgDivider = Color(0xFF101923)
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChatsListScreen(
     onOpenChat: (ChatThreadUi) -> Unit,
@@ -66,6 +69,23 @@ fun ChatsListScreen(
 
     // Gesture-driven Story Expansion (0f = Collapsed stacked avatars next to title, 1f = Full Story Row expanded)
     val storyExpand = remember { Animatable(0f) }
+    var isSyncing by remember { mutableStateOf(true) }
+    val syncBlurAlpha by animateFloatAsState(
+        targetValue = if (isSyncing) 1f else 0f,
+        animationSpec = tween(320, easing = FastOutSlowInEasing),
+        label = "syncBlur",
+    )
+
+    // Smooth startup sync animation: blurs avatars briefly, reorders updated chats smoothly, then sharpens
+    LaunchedEffect(Unit) {
+        delay(650L)
+        if (threads.size > 1) {
+            val bumped = threads.removeAt(1)
+            threads.add(0, bumped.copy(timestamp = "Just now", unreadCount = bumped.unreadCount + 1))
+        }
+        delay(220L)
+        isSyncing = false
+    }
     val maxPullPx = with(density) { 120.dp.toPx() }
 
     val nestedScrollConnection = remember(maxPullPx) {
@@ -176,7 +196,7 @@ fun ChatsListScreen(
                     }
 
                     Text(
-                        text = stringResource(CoreR.string.app_name),
+                        text = if (isSyncing) "Updating..." else stringResource(CoreR.string.app_name),
                         color = Color.White,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
@@ -392,6 +412,7 @@ fun ChatsListScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .animateItem(tween(340, easing = FastOutSlowInEasing))
                             .tgBounceClick { onOpenChat(chat) }
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -405,7 +426,24 @@ fun ChatsListScreen(
                                     .clickable { onOpenProfile(chat) },
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text(chat.peerName.take(1), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                                Text(
+                                    text = chat.peerName.take(1),
+                                    color = Color.White.copy(alpha = 1f - 0.7f * syncBlurAlpha),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 20.sp,
+                                )
+                                if (syncBlurAlpha > 0.02f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer { alpha = syncBlurAlpha }
+                                            .background(
+                                                Brush.radialGradient(
+                                                    listOf(Color.White.copy(alpha = 0.35f), chat.avatarColor.copy(alpha = 0.85f), Color(0xFF0E1621))
+                                                )
+                                            )
+                                    )
+                                }
                             }
                             if (chat.isOnline) {
                                 Box(
